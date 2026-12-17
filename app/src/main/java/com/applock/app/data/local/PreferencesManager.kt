@@ -16,16 +16,20 @@ class PreferencesManager(private val context: Context) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val AUTO_PROTECT_NEW_APPS = booleanPreferencesKey("auto_protect_new_apps")
+        val PROTECTION_ENABLED = booleanPreferencesKey("protection_enabled")
     }
 
     val themeMode: Flow<String> = context.dataStore.data
-        .map { preferences -> preferences[PreferencesKeys.THEME_MODE] ?: "system" }
+        .map { preferences -> preferences[PreferencesKeys.THEME_MODE] ?: "light" }
 
     val onboardingCompleted: Flow<Boolean> = context.dataStore.data
         .map { preferences -> preferences[PreferencesKeys.ONBOARDING_COMPLETED] ?: false }
 
     val autoProtectNewApps: Flow<Boolean> = context.dataStore.data
         .map { preferences -> preferences[PreferencesKeys.AUTO_PROTECT_NEW_APPS] ?: false }
+
+    val protectionEnabled: Flow<Boolean> = context.dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.PROTECTION_ENABLED] ?: true }
 
     suspend fun setThemeMode(mode: String) {
         context.dataStore.edit { preferences ->
@@ -42,6 +46,12 @@ class PreferencesManager(private val context: Context) {
     suspend fun setAutoProtectNewApps(autoProtect: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.AUTO_PROTECT_NEW_APPS] = autoProtect
+        }
+    }
+
+    suspend fun setProtectionEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PROTECTION_ENABLED] = enabled
         }
     }
 }

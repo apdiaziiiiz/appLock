@@ -7,13 +7,20 @@ import com.applock.app.data.local.AppDatabase
 import com.applock.app.data.repository.ProtectedAppRepository
 import com.applock.app.domain.model.AppModel
 import com.applock.app.platform.PackageManagerHelper
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class AppsState(
     val protectedApps: List<AppModel> = emptyList(),
     val allInstalledApps: List<AppModel> = emptyList(),
-    val searchQuery: String = ""
+    val searchQuery: String = "",
+    val showProtectedOnly: Boolean = false,
+    val isLoading: Boolean = true
 )
 
 class AppsViewModel(application: Application) : AndroidViewModel(application) {
@@ -30,16 +37,20 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun loadInstalledApps() {
         viewModelScope.launch {
-            val installed = PackageManagerHelper.getInstalledApps(getApplication())
+            val installed = withContext(Dispatchers.IO) {
+                PackageManagerHelper.getInstalledApps(getApplication())
+            }
             repository.allProtectedApps.collect { dbApps ->
+                val dbMap = dbApps.associateBy { it.packageName }
                 val updatedAll = installed.map { app ->
-                    val found = dbApps.find { it.packageName == app.packageName }
+                    val found = dbMap[app.packageName]
                     if (found != null) app.copy(isProtected = found.isProtected) else app
                 }
                 _state.update {
                     it.copy(
                         allInstalledApps = updatedAll,
-                        protectedApps = updatedAll.filter { a -> a.isProtected }
+                        protectedApps = updatedAll.filter { a -> a.isProtected },
+                        isLoading = false
                     )
                 }
             }
@@ -50,12 +61,15 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(searchQuery = query) }
     }
 
+    fun toggleProtectedOnlyFilter() {
+        _state.update { it.copy(showProtectedOnly = !it.showProtectedOnly) }
+    }
+
     fun toggleAppProtection(packageName: String, isProtected: Boolean) {
         viewModelScope.launch {
             val app = _state.value.allInstalledApps.find { it.packageName == packageName }
             if (app != null) {
-                val updatedApp = app.copy(isProtected = isProtected)
-                repository.insertOrUpdateApp(updatedApp)
+                repository.insertOrUpdateApp(app.copy(isProtected = isProtected))
             }
         }
     }
