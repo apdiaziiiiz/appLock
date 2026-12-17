@@ -58,6 +58,7 @@ fun PinConfirmationScreen(
 
     if (state.pinInput.length == 4) {
         if (state.pinInput == originalPin) {
+            viewModel.savePin(originalPin)
             onSuccess()
         } else {
             onError()

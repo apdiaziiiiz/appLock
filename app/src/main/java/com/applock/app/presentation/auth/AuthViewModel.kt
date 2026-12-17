@@ -1,10 +1,12 @@
 package com.applock.app.presentation.auth
 
-import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.applock.app.data.local.AppDatabase
+import com.applock.app.data.repository.SecurityRepository
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 data class AuthState(
     val pinInput: String = "",
@@ -13,7 +15,11 @@ data class AuthState(
     val errorMessage: String? = null
 )
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(application: Application) : AndroidViewModel(application) {
+    private val securityRepository = SecurityRepository(
+        AppDatabase.getDatabase(application).securityDao()
+    )
+
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state.asStateFlow()
 
@@ -34,6 +40,12 @@ class AuthViewModel : ViewModel() {
             } else {
                 currentState
             }
+        }
+    }
+
+    fun savePin(pin: String) {
+        viewModelScope.launch {
+            securityRepository.savePin(pin, true, 0L)
         }
     }
 
