@@ -1,0 +1,109 @@
+# ==============================
+# Gradle
+# ==============================
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# ==============================
+# Android Studio / IntelliJ IDEA
+# ==============================
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.idea_modules/
+captures/
+.navigation/
+
+# ==============================
+# Local Android Configuration
+# ==============================
+local.properties
+*.jks
+*.keystore
+keystore.properties
+
+# ==============================
+# Android Build Outputs
+# ==============================
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.hprof
+output-metadata.json
+
+# ==============================
+# Kotlin
+# ==============================
+.kotlin/
+*.kotlin_module
+
+# ==============================
+# Native Build
+# ==============================
+.externalNativeBuild/
+.cxx/
+*.so
+*.o
+*.a
+
+# ==============================
+# Logs and Temporary Files
+# ==============================
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# Testing and Reports
+# ==============================
+test-results/
+**/test-results/
+**/reports/
+coverage/
+*.exec
+
+# ==============================
+# Signing and Secrets
+# ==============================
+secrets.properties
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+credentials.json
+service-account*.json
+
+# ==============================
+# OS-specific
+# ==============================
+.Trashes/
+.Spotlight-V100/
+.fseventsd/
+$RECYCLE.BIN/
+
+# ==============================
+# Optional IDE Files
+# ==============================
+.vscode/
+.history/
+
+# ==============================
+# Temporary Documentation Files
+# ==============================
+*.orig
+*.rej
