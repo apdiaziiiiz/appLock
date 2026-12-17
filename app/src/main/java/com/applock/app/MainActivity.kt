@@ -1,26 +1,34 @@
 package com.applock.app
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.applock.app.platform.BiometricHelper
-import com.applock.app.presentation.apps.*
-import com.applock.app.presentation.auth.*
-import com.applock.app.presentation.dashboard.*
+import com.applock.app.presentation.apps.ApplicationsScreen
+import com.applock.app.presentation.apps.AppsViewModel
+import com.applock.app.presentation.auth.AuthViewModel
+import com.applock.app.presentation.auth.AuthenticationScreen
+import com.applock.app.presentation.auth.PinConfirmationScreen
+import com.applock.app.presentation.auth.PinSetupScreen
+import com.applock.app.presentation.dashboard.HomeDashboardScreen
+import com.applock.app.presentation.dashboard.HomeDashboardViewModel
 import com.applock.app.presentation.settings.*
 import com.applock.app.ui.theme.AppLockTheme
+import kotlinx.coroutines.flow.first
 
 sealed class Screen {
+    object Loading : Screen()
     object Dashboard : Screen()
-    object ProtectedApps : Screen()
-    object AddApps : Screen()
+    object Applications : Screen()
     object PinSetup : Screen()
     object PinConfirmation : Screen()
     object Authentication : Screen()
@@ -34,108 +42,166 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            AppLockTheme {
+            val settingsViewModel: SettingsViewModel = viewModel()
+            val settingsState by settingsViewModel.state.collectAsState()
+
+            AppLockTheme(darkTheme = settingsState.isDarkThemeEnabled) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    var currentScreen by remember { mutableStateOf<Screen>(Screen.Dashboard) }
-                    var tempPin by remember { mutableStateOf("") }
-
+                    val dashboardViewModel: HomeDashboardViewModel = viewModel()
                     val appsViewModel: AppsViewModel = viewModel()
                     val authViewModel: AuthViewModel = viewModel()
-                    val settingsViewModel: SettingsViewModel = viewModel()
 
-                    when (val screen = currentScreen) {
-                        is Screen.Dashboard -> {
-                            HomeDashboardScreen(
-                                onNavigateToProtectedApps = { currentScreen = Screen.ProtectedApps },
-                                onNavigateToAddApps = { currentScreen = Screen.AddApps },
-                                onNavigateToSettings = { currentScreen = Screen.Settings }
-                            )
+                    var currentScreen by remember { mutableStateOf<Screen>(Screen.Loading) }
+                    var tempPin by remember { mutableStateOf("") }
+                    var isChangingPin by remember { mutableStateOf(false) }
+
+                    LaunchedEffect(Unit) {
+                        val hasPin = authViewModel.hasPinSet.first()
+                        currentScreen = if (hasPin) Screen.Authentication else Screen.PinSetup
+                    }
+
+                    val isBiometricEnabled by authViewModel.isBiometricEnabled.collectAsState(initial = true)
+                    val biometricAvailable = BiometricHelper.isBiometricAvailable(this) && isBiometricEnabled
+
+                    when (currentScreen) {
+                        is Screen.Loading -> {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                            }
                         }
-                        is Screen.ProtectedApps -> {
-                            ProtectedAppsScreen(
-                                viewModel = appsViewModel,
-                                onBack = { currentScreen = Screen.Dashboard }
-                            )
-                        }
-                        is Screen.AddApps -> {
-                            AddApplicationsScreen(
-                                viewModel = appsViewModel,
-                                onBack = { currentScreen = Screen.Dashboard }
-                            )
-                        }
-                        is Screen.PinSetup -> {
-                            PinSetupScreen(
-                                viewModel = authViewModel,
-                                onPinComplete = { pin ->
-                                    tempPin = pin
-                                    authViewModel.resetPin()
-                                    currentScreen = Screen.PinConfirmation
-                                }
-                            )
-                        }
-                        is Screen.PinConfirmation -> {
-                            PinConfirmationScreen(
-                                viewModel = authViewModel,
-                                originalPin = tempPin,
-                                onSuccess = {
-                                    authViewModel.resetPin()
-                                    currentScreen = Screen.Dashboard
-                                },
-                                onError = {
-                                    // Handle incorrect PIN confirmation retry or reset
-                                }
-                            )
-                        }
+
                         is Screen.Authentication -> {
+                            LaunchedEffect(biometricAvailable) {
+                                if (biometricAvailable) {
+                                    BiometricHelper.showBiometricPrompt(
+                                        activity = this@MainActivity,
+                                        title = "Unlock AppLock",
+                                        subtitle = "Authenticate to access AppLock",
+                                        onSuccess = {
+                                            authViewModel.markAuthenticated()
+                                            currentScreen = Screen.Dashboard
+                                        },
+                                        onError = { /* Fallback to PIN */ }
+                                    )
+                                }
+                            }
                             AuthenticationScreen(
                                 viewModel = authViewModel,
+                                targetPackageName = null,
+                                targetAppName = "AppLock",
+                                showFingerprint = biometricAvailable,
                                 onAuthenticateSuccess = {
-                                    authViewModel.resetPin()
                                     currentScreen = Screen.Dashboard
                                 },
                                 onFingerprintClick = {
-                                    if (BiometricHelper.isBiometricAvailable(this@MainActivity)) {
+                                    if (biometricAvailable) {
                                         BiometricHelper.showBiometricPrompt(
                                             activity = this@MainActivity,
                                             title = "Unlock AppLock",
-                                            subtitle = "Authenticate with fingerprint",
+                                            subtitle = "Authenticate to access AppLock",
                                             onSuccess = {
+                                                authViewModel.markAuthenticated()
                                                 currentScreen = Screen.Dashboard
                                             },
-                                            onError = { _ ->
-                                                // Fallback to PIN entry on screen
-                                            }
+                                            onError = { /* Fallback to PIN */ }
                                         )
                                     }
                                 }
                             )
                         }
+
+                        is Screen.PinSetup -> {
+                            PinSetupScreen(
+                                viewModel = authViewModel,
+                                isChangingPin = isChangingPin,
+                                onPinEntered = { pin ->
+                                    tempPin = pin
+                                    currentScreen = Screen.PinConfirmation
+                                },
+                                onCancel = if (isChangingPin) {
+                                    {
+                                        isChangingPin = false
+                                        currentScreen = Screen.Dashboard
+                                    }
+                                } else null
+                            )
+                        }
+
+                        is Screen.PinConfirmation -> {
+                            PinConfirmationScreen(
+                                viewModel = authViewModel,
+                                originalPin = tempPin,
+                                onSuccess = {
+                                    isChangingPin = false
+                                    currentScreen = Screen.Dashboard
+                                },
+                                onBack = {
+                                    currentScreen = Screen.PinSetup
+                                }
+                            )
+                        }
+
+                        is Screen.Dashboard -> {
+                            HomeDashboardScreen(
+                                viewModel = dashboardViewModel,
+                                onNavigateToApplications = { currentScreen = Screen.Applications },
+                                onNavigateToSettings = { currentScreen = Screen.Settings },
+                                onNavigateToChangePin = {
+                                    isChangingPin = true
+                                    authViewModel.resetPin()
+                                    currentScreen = Screen.PinSetup
+                                },
+                                onNavigateToSecuritySettings = { currentScreen = Screen.SecuritySettings },
+                                onNavigateToPermissions = { currentScreen = Screen.Permissions }
+                            )
+                        }
+
+                        is Screen.Applications -> {
+                            ApplicationsScreen(
+                                viewModel = appsViewModel,
+                                onNavigateToHome = { currentScreen = Screen.Dashboard },
+                                onNavigateToSettings = { currentScreen = Screen.Settings }
+                            )
+                        }
+
                         is Screen.Settings -> {
                             SettingsScreen(
                                 viewModel = settingsViewModel,
+                                onNavigateToHome = { currentScreen = Screen.Dashboard },
+                                onNavigateToApplications = { currentScreen = Screen.Applications },
                                 onNavigateToSecurity = { currentScreen = Screen.SecuritySettings },
                                 onNavigateToPermissions = { currentScreen = Screen.Permissions },
-                                onNavigateToAbout = { currentScreen = Screen.About },
-                                onBack = { currentScreen = Screen.Dashboard }
+                                onNavigateToAbout = { currentScreen = Screen.About }
                             )
                         }
+
                         is Screen.SecuritySettings -> {
                             SecuritySettingsScreen(
                                 viewModel = settingsViewModel,
+                                onChangePinClick = {
+                                    isChangingPin = true
+                                    authViewModel.resetPin()
+                                    currentScreen = Screen.PinSetup
+                                },
                                 onBack = { currentScreen = Screen.Settings }
                             )
                         }
+
                         is Screen.Permissions -> {
                             PermissionManagementScreen(
                                 viewModel = settingsViewModel,
                                 onBack = { currentScreen = Screen.Settings }
                             )
                         }
+
                         is Screen.About -> {
-                            AboutApplicationScreen(
+                            AboutScreen(
                                 onBack = { currentScreen = Screen.Settings }
                             )
                         }
