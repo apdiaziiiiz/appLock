@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Dashboard — AppLock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#174D38',
+        'sand-beige': '#E9DFC8',
+        'electric-purple': '#9747FF',
+        'deep-green': '#102F25',
+        'light-green': '#DCE9DF',
+        'warm-white': '#F7F5EF',
+        'muted-beige': '#B9AA8F',
+        'error-red': '#B83834',
+        'success-green': '#27865B',
+        'light-primary': '#174D38',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#E9DFC8',
+        'light-on-secondary': '#202820',
+        'light-accent': '#9747FF',
+        'light-on-accent': '#FFFFFF',
+        'light-background': '#F7F5EF',
+        'light-on-background': '#202820',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#202820',
+        'light-surface-variant': '#E9DFC8',
+        'light-on-surface-variant': '#202820',
+        'light-surface-selected': '#DCE9DF',
+        'light-on-surface-selected': '#174D38',
+        'light-text-secondary': '#707068',
+        'light-outline': '#B9AA8F',
+        'dark-primary': '#9747FF',
+        'dark-on-primary': '#FFFFFF',
+        'dark-secondary': '#244F3D',
+        'dark-on-secondary': '#F7F5EF',
+        'dark-accent': '#9747FF',
+        'dark-on-accent': '#FFFFFF',
+        'dark-background': '#102F25',
+        'dark-on-background': '#F7F5EF',
+        'dark-surface': '#174D38',
+        'dark-on-surface': '#F7F5EF',
+        'dark-surface-variant': '#244F3D',
+        'dark-on-surface-variant': '#F7F5EF',
+        'dark-surface-selected': '#244F3D',
+        'dark-on-surface-selected': '#F7F5EF',
+        'dark-text-secondary': '#C5D0C6',
+        'dark-outline': '#244F3D',
+      },
+      borderRadius: {
+        'button': '14px',
+        'input': '14px',
+        'card': '20px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'tiny': '4px',
+        'small': '8px',
+        'compact': '12px',
+        'standard': '16px',
+        'section': '24px',
+        'large': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'secondary': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'screen-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'section-title': ['19px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'secondary-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-xs': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pin-dot-pop': '140ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pin-dot-pop': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pin-dot-pop': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between max-w-md mx-auto bg-light-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="px-standard pt-section pb-standard flex items-center justify-between">
+      <div class="flex items-center gap-compact">
+        <div class="w-10 h-10 rounded-input bg-forest-green text-light-on-primary flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-section-title" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield_lock</span>
+        </div>
+        <span data-design-text-token="section-title" class="font-title text-section-title text-light-on-background">AppLock</span>
+      </div>
+
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open settings" class="w-12 h-12 rounded-full bg-light-surface text-light-on-surface flex items-center justify-center shadow-sm transition-colors duration-state-change hover:bg-light-surface-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-purple">
+        <span class="material-symbols-outlined text-section-title" aria-hidden="true">settings</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-standard pb-large flex flex-col gap-section">
+      <!-- Security Status Hero Card -->
+      <!-- COMPONENT: card-security-hero -->
+      <article data-component-id="card-security-hero" data-component-type="card" data-component-variant="filled" class="rounded-card bg-forest-green text-light-on-primary p-section shadow-sm relative overflow-hidden">
+        <!-- Subtle abstract shield geometry -->
+        <svg class="absolute -right-6 -bottom-6 w-40 h-40 text-deep-green opacity-40 pointer-events-none" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M60 10L102 26V58C102 85 83.8 106.5 60 112C36.2 106.5 18 85 18 58V26L60 10Z" stroke="currentColor" stroke-width="2"></path>
+          <path d="M60 24L88 35V57C88 76.5 75.5 92.2 60 96.5C44.5 92.2 32 76.5 32 57V35L60 24Z" fill="currentColor"></path>
+        </svg>
+
+        <div class="relative z-10 flex flex-col gap-standard">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-full bg-deep-green/60 flex items-center justify-center">
+              <span class="material-symbols-outlined text-screen-title text-light-on-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+            </div>
+            <span class="inline-flex items-center gap-small px-compact py-tiny rounded-full bg-deep-green/70 text-light-on-primary">
+              <span class="w-2 h-2 rounded-full bg-success-green"></span>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs">Active</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-tiny">
+            <h1 data-design-text-token="screen-title" class="font-title text-screen-title text-light-on-primary text-balance">
+              Your privacy is protected
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-green text-pretty">
+              Your selected apps are secured.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Compact Statistics -->
+      <section aria-label="Protection statistics" class="grid grid-cols-2 gap-compact items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-card bg-light-surface text-light-on-surface p-standard shadow-sm flex flex-col justify-between gap-compact h-full">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-light-primary text-section-title" aria-hidden="true">apps</span>
+            <span class="w-2 h-2 rounded-full bg-electric-purple"></span>
+          </div>
+          <div class="flex flex-col gap-tiny">
+            <span data-design-text-token="section-title" class="font-title text-section-title text-light-on-surface tabular-nums">8</span>
+            <span data-design-text-token="secondary-sm" class="font-secondary text-secondary-sm text-light-text-secondary">Protected Apps</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-card bg-light-surface text-light-on-surface p-standard shadow-sm flex flex-col justify-between gap-compact h-full">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-light-primary text-section-title" aria-hidden="true">shield</span>
+            <span class="w-2 h-2 rounded-full bg-success-green"></span>
+          </div>
+          <div class="flex flex-col gap-tiny">
+            <span data-design-text-token="section-title" class="font-title text-section-title text-light-on-surface">Active</span>
+            <span data-design-text-token="secondary-sm" class="font-secondary text-secondary-sm text-light-text-secondary">Security Status</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Protected Applications Section -->
+      <section aria-labelledby="protected-apps-heading" class="flex flex-col gap-compact">
+        <div class="flex items-center justify-between">
+          <h2 id="protected-apps-heading" data-design-text-token="section-title" class="font-title text-section-title text-light-on-background">
+            Protected Applications
+          </h2>
+          <button type="button" class="min-h-12 px-small rounded-button text-light-primary font-body text-secondary-sm transition-colors duration-state-change hover:bg-light-surface-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-purple">
+            <span data-design-text-token="secondary-sm">Manage all</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-small">
+          <!-- App Row 1 -->
+          <div data-component-id="list-app-protected" data-component-type="list" data-component-variant="with-trailing-action" class="rounded-card bg-light-surface text-light-on-surface p-standard flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-compact">
+              <div class="w-11 h-11 rounded-input bg-light-surface-selected text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-section-title" aria-hidden="true">chat</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="card-title" class="font-title text-card-title text-light-on-surface">WhatsApp</span>
+                <span data-design-text-token="secondary-sm" class="font-secondary text-secondary-sm text-light-text-secondary">Messaging · Locked</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Toggle protection for WhatsApp" class="w-12 h-7 rounded-full bg-light-primary p-tiny flex items-center justify-end transition-colors duration-state-change">
+              <span class="w-5 h-5 rounded-full bg-light-on-primary shadow-sm"></span>
+            </button>
+          </div>
+
+          <!-- App Row 2 -->
+          <div data-component-id="list-app-protected" data-component-type="list" data-component-variant="with-trailing-action" class="rounded-card bg-light-surface text-light-on-surface p-standard flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-compact">
+              <div class="w-11 h-11 rounded-input bg-light-surface-selected text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-section-title" aria-hidden="true">account_balance</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="card-title" class="font-title text-card-title text-light-on-surface">Mercury Banking</span>
+                <span data-design-text-token="secondary-sm" class="font-secondary text-secondary-sm text-light-text-secondary">Finance · Locked</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Toggle protection for Mercury Banking" class="w-12 h-7 rounded-full bg-light-primary p-tiny flex items-center justify-end transition-colors duration-state-change">
+              <span class="w-5 h-5 rounded-full bg-light-on-primary shadow-sm"></span>
+            </button>
+          </div>
+
+          <!-- App Row 3 -->
+          <div data-component-id="list-app-protected" data-component-type="list" data-component-variant="with-trailing-action" class="rounded-card bg-light-surface text-light-on-surface p-standard flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-compact">
+              <div class="w-11 h-11 rounded-input bg-light-surface-selected text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-section-title" aria-hidden="true">photo_library</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="card-title" class="font-title text-card-title text-light-on-surface">Google Photos</span>
+                <span data-design-text-token="secondary-sm" class="font-secondary text-secondary-sm text-light-text-secondary">Media · Locked</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Toggle protection for Google Photos" class="w-12 h-7 rounded-full bg-light-primary p-tiny flex items-center justify-end transition-colors duration-state-change">
+              <span class="w-5 h-5 rounded-full bg-light-on-primary shadow-sm"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section aria-labelledby="quick-actions-heading" class="flex flex-col gap-compact">
+        <h2 id="quick-actions-heading" data-design-text-token="section-title" class="font-title text-section-title text-light-on-background">
+          Quick Actions
+        </h2>
+        <div class="flex flex-col gap-small">
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="min-h-12 w-full px-standard py-compact rounded-button bg-light-primary text-light-on-primary flex items-center justify-between font-body text-card-title transition-opacity duration-state-change hover:opacity-95">
+            <span class="flex items-center gap-compact">
+              <span class="material-symbols-outlined text-section-title" aria-hidden="true">add_moderator</span>
+              <span data-design-text-token="card-title">Add Applications</span>
+            </span>
+            <span class="material-symbols-outlined text-section-title" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-compact">
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 px-compact py-compact rounded-button bg-light-secondary text-light-on-secondary flex items-center justify-center gap-tiny font-secondary text-secondary-sm transition-opacity duration-state-change hover:opacity-90">
+              <span class="material-symbols-outlined text-card-title" aria-hidden="true">pin</span>
+              <span data-design-text-token="secondary-sm">Change PIN</span>
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary-2" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 px-compact py-compact rounded-button bg-light-secondary text-light-on-secondary flex items-center justify-center gap-tiny font-secondary text-secondary-sm transition-opacity duration-state-change hover:opacity-90">
+              <span class="material-symbols-outlined text-card-title" aria-hidden="true">tune</span>
+              <span data-design-text-token="secondary-sm">Security Settings</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="bg-light-surface border-t border-light-secondary px-standard py-small">
+      <ul class="grid grid-cols-3 gap-small items-center">
+        <li>
+          <a href="#" aria-current="page" class="min-h-12 rounded-button bg-light-surface-selected text-light-on-surface-selected flex flex-col items-center justify-center gap-tiny py-tiny">
+            <span class="material-symbols-outlined text-section-title" aria-hidden="true">home</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="min-h-12 rounded-button text-light-text-secondary flex flex-col items-center justify-center gap-tiny py-tiny transition-colors duration-state-change hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-section-title" aria-hidden="true">apps</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs">Applications</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="min-h-12 rounded-button text-light-text-secondary flex flex-col items-center justify-center gap-tiny py-tiny transition-colors duration-state-change hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-section-title" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+
+</body></html>
