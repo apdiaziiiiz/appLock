@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 data class AuthState(
     val pinInput: String = "",
     val pinLength: Int = 4,
-    val isConfirmed: Boolean = false,
+    val incorrectAttempts: Int = 0,
+    val isLockedOut: Boolean = false,
     val errorMessage: String? = null
 )
 
@@ -23,9 +24,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state.asStateFlow()
 
+    fun setPinLength(length: Int) {
+        _state.update { it.copy(pinLength = length, pinInput = "") }
+    }
+
     fun appendDigit(digit: String) {
         _state.update { currentState ->
-            if (currentState.pinInput.length < 4) {
+            if (!currentState.isLockedOut && currentState.pinInput.length < currentState.pinLength) {
                 currentState.copy(pinInput = currentState.pinInput + digit, errorMessage = null)
             } else {
                 currentState
@@ -49,7 +54,27 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun handleIncorrectPin() {
+        _state.update { currentState ->
+            val attempts = currentState.incorrectAttempts + 1
+            if (attempts >= 5) {
+                currentState.copy(
+                    incorrectAttempts = attempts,
+                    isLockedOut = true,
+                    errorMessage = "Too many incorrect attempts. Locked out.",
+                    pinInput = ""
+                )
+            } else {
+                currentState.copy(
+                    incorrectAttempts = attempts,
+                    errorMessage = "Incorrect PIN. ${5 - attempts} attempts remaining.",
+                    pinInput = ""
+                )
+            }
+        }
+    }
+
     fun resetPin() {
-        _state.update { AuthState() }
+        _state.update { AuthState(pinLength = it.pinLength) }
     }
 }
