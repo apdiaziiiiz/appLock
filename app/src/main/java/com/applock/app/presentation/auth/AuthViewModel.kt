@@ -13,7 +13,8 @@ data class AuthState(
     val pinLength: Int = 4,
     val incorrectAttempts: Int = 0,
     val isLockedOut: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val isAuthenticated: Boolean = false
 )
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
@@ -24,16 +25,32 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state.asStateFlow()
 
-    fun setPinLength(length: Int) {
-        _state.update { it.copy(pinLength = length, pinInput = "") }
-    }
-
-    fun appendDigit(digit: String) {
+    fun appendDigit(digit: String, onSuccess: () -> Unit = {}) {
         _state.update { currentState ->
             if (!currentState.isLockedOut && currentState.pinInput.length < currentState.pinLength) {
-                currentState.copy(pinInput = currentState.pinInput + digit, errorMessage = null)
+                val newPin = currentState.pinInput + digit
+                if (newPin.length == currentState.pinLength) {
+                    verifyEnteredPin(newPin, onSuccess)
+                }
+                currentState.copy(pinInput = newPin, errorMessage = null)
             } else {
                 currentState
+            }
+        }
+    }
+
+    private fun verifyEnteredPin(enteredPin: String, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            securityRepository.securitySettings.collect { settings ->
+                if (settings != null) {
+                    val isValid = securityRepository.verifyPin(enteredPin, settings)
+                    if (isValid) {
+                        _state.update { it.copy(isAuthenticated = true, incorrectAttempts = 0) }
+                        onSuccess()
+                    } else {
+                        handleIncorrectPin()
+                    }
+                }
             }
         }
     }
