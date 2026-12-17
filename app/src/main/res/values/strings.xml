@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">App Lock</string>
+    <string name="accessibility_service_description">AppLock monitors window state transitions to protect locked applications with PIN and fingerprint verification.</string>
 </resources>
