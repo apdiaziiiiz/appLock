@@ -25,4 +25,13 @@ class SecurityRepository(private val dao: SecurityDao) {
     suspend fun verifyPin(inputPin: String, entity: SecuritySettingsEntity): Boolean {
         return SecurityUtils.verifyPin(inputPin, entity.pinHash, entity.pinSalt)
     }
+
+    suspend fun changePin(oldPin: String, newPin: String, currentSettings: SecuritySettingsEntity?): Boolean {
+        if (currentSettings != null) {
+            val isValid = verifyPin(oldPin, currentSettings)
+            if (!isValid) return false
+        }
+        savePin(newPin, currentSettings?.isBiometricEnabled ?: true, currentSettings?.lockTimeout ?: 0L)
+        return true
+    }
 }
