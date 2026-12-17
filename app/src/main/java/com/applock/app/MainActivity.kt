@@ -8,7 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.applock.app.platform.BiometricHelper
 import com.applock.app.presentation.apps.*
 import com.applock.app.presentation.auth.*
 import com.applock.app.presentation.dashboard.*
@@ -28,7 +30,7 @@ sealed class Screen {
     object About : Screen()
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -83,8 +85,7 @@ class MainActivity : ComponentActivity() {
                                     currentScreen = Screen.Dashboard
                                 },
                                 onError = {
-                                    authViewModel.resetPin()
-                                    currentScreen = Screen.PinSetup
+                                    // Handle incorrect PIN confirmation retry or reset
                                 }
                             )
                         }
@@ -96,7 +97,19 @@ class MainActivity : ComponentActivity() {
                                     currentScreen = Screen.Dashboard
                                 },
                                 onFingerprintClick = {
-                                    currentScreen = Screen.Dashboard
+                                    if (BiometricHelper.isBiometricAvailable(this@MainActivity)) {
+                                        BiometricHelper.showBiometricPrompt(
+                                            activity = this@MainActivity,
+                                            title = "Unlock AppLock",
+                                            subtitle = "Authenticate with fingerprint",
+                                            onSuccess = {
+                                                currentScreen = Screen.Dashboard
+                                            },
+                                            onError = { _ ->
+                                                // Fallback to PIN entry on screen
+                                            }
+                                        )
+                                    }
                                 }
                             )
                         }

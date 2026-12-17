@@ -6,18 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.applock.app.data.local.AppDatabase
 import com.applock.app.data.repository.ProtectedAppRepository
 import com.applock.app.domain.model.AppModel
+import com.applock.app.platform.PackageManagerHelper
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 data class AppsState(
     val protectedApps: List<AppModel> = emptyList(),
-    val allInstalledApps: List<AppModel> = listOf(
-        AppModel("com.whatsapp", "WhatsApp", isProtected = false, category = "Social"),
-        AppModel("com.google.android.gm", "Gmail", isProtected = false, category = "Productivity"),
-        AppModel("com.google.android.apps.photos", "Photos", isProtected = false, category = "Media"),
-        AppModel("com.instagram.android", "Instagram", isProtected = false, category = "Social"),
-        AppModel("com.spotify.music", "Spotify", isProtected = false, category = "Media")
-    ),
+    val allInstalledApps: List<AppModel> = emptyList(),
     val searchQuery: String = ""
 )
 
@@ -30,16 +25,21 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
     val state: StateFlow<AppsState> = _state.asStateFlow()
 
     init {
+        loadInstalledApps()
+    }
+
+    private fun loadInstalledApps() {
         viewModelScope.launch {
+            val installed = PackageManagerHelper.getInstalledApps(getApplication())
             repository.allProtectedApps.collect { dbApps ->
-                _state.update { currentState ->
-                    val updatedAll = currentState.allInstalledApps.map { installed ->
-                        val found = dbApps.find { it.packageName == installed.packageName }
-                        if (found != null) installed.copy(isProtected = found.isProtected) else installed
-                    }
-                    currentState.copy(
+                val updatedAll = installed.map { app ->
+                    val found = dbApps.find { it.packageName == app.packageName }
+                    if (found != null) app.copy(isProtected = found.isProtected) else app
+                }
+                _state.update {
+                    it.copy(
                         allInstalledApps = updatedAll,
-                        protectedApps = updatedAll.filter { it.isProtected }
+                        protectedApps = updatedAll.filter { a -> a.isProtected }
                     )
                 }
             }

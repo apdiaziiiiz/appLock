@@ -11,8 +11,10 @@ import kotlinx.coroutines.launch
 data class AuthState(
     val pinInput: String = "",
     val pinLength: Int = 4,
-    val isConfirmed: Boolean = false,
-    val errorMessage: String? = null
+    val incorrectAttempts: Int = 0,
+    val isLockedOut: Boolean = false,
+    val errorMessage: String? = null,
+    val isAuthenticated: Boolean = false
 )
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
@@ -23,12 +25,32 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state.asStateFlow()
 
-    fun appendDigit(digit: String) {
+    fun appendDigit(digit: String, onSuccess: () -> Unit = {}) {
         _state.update { currentState ->
-            if (currentState.pinInput.length < 4) {
-                currentState.copy(pinInput = currentState.pinInput + digit, errorMessage = null)
+            if (!currentState.isLockedOut && currentState.pinInput.length < currentState.pinLength) {
+                val newPin = currentState.pinInput + digit
+                if (newPin.length == currentState.pinLength) {
+                    verifyEnteredPin(newPin, onSuccess)
+                }
+                currentState.copy(pinInput = newPin, errorMessage = null)
             } else {
                 currentState
+            }
+        }
+    }
+
+    private fun verifyEnteredPin(enteredPin: String, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            securityRepository.securitySettings.collect { settings ->
+                if (settings != null) {
+                    val isValid = securityRepository.verifyPin(enteredPin, settings)
+                    if (isValid) {
+                        _state.update { it.copy(isAuthenticated = true, incorrectAttempts = 0) }
+                        onSuccess()
+                    } else {
+                        handleIncorrectPin()
+                    }
+                }
             }
         }
     }
@@ -49,7 +71,27 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun handleIncorrectPin() {
+        _state.update { currentState ->
+            val attempts = currentState.incorrectAttempts + 1
+            if (attempts >= 5) {
+                currentState.copy(
+                    incorrectAttempts = attempts,
+                    isLockedOut = true,
+                    errorMessage = "Too many incorrect attempts. Locked out.",
+                    pinInput = ""
+                )
+            } else {
+                currentState.copy(
+                    incorrectAttempts = attempts,
+                    errorMessage = "Incorrect PIN. ${5 - attempts} attempts remaining.",
+                    pinInput = ""
+                )
+            }
+        }
+    }
+
     fun resetPin() {
-        _state.update { AuthState() }
+        _state.update { AuthState(pinLength = it.pinLength) }
     }
 }

@@ -1,35 +1,14 @@
-# AppLock 🔒
+# AppLock — Secure, Offline-First Android App Locker
 
-A simple, secure, and ad-free Android application designed to protect your private apps using PIN and fingerprint authentication.
+AppLock is a modern, secure, offline-first Android application built with native Kotlin, Jetpack Compose, Material 3, Room, DataStore, AccessibilityService, and BiometricPrompt.
 
-## 🚧 Status: Under Development
+## Architecture
+- **Presentation Layer**: Jetpack Compose UIs & ViewModels.
+- **Domain Layer**: Business logic and models.
+- **Data Layer**: Room database & DataStore preferences.
+- **Platform Layer**: AccessibilityService & BiometricPrompt.
 
-AppLock is currently under active development. The main features, interface, and security system are being built and tested.
-
-### Planned Features
-
-- PIN and password protection
-- Fingerprint authentication
-- Select applications to lock
-- Automatic application detection
-- Custom lock screen
-- Offline functionality
-- No advertisements
-
-### Built With
-
-- Kotlin
-- Jetpack Compose
-- Android Studio
-- Room Database
-- Android Biometric API
-
-### Project Goals
-
-To create a lightweight, reliable, privacy-focused Android App Lock without advertisements, unnecessary permissions, or account registration.
-
-### Note
-
-This project is still under development. Features may change, and the application is not yet ready for production use.
-
-**More updates coming soon!** 🚀
+## Security Features
+- SHA-256 with cryptographic salting (No plaintext PINs).
+- Android Keystore integration.
+- Brute-force lockout prevention.
