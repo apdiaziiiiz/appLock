@@ -1,57 +1,169 @@
 package com.applock.app.presentation.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.applock.app.R
 import com.applock.app.presentation.common.*
+import com.applock.app.ui.theme.AppLockThemeTokens
 
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    onNavigateToHome: () -> Unit,
+    onNavigateToApplications: () -> Unit,
     onNavigateToSecurity: () -> Unit,
     onNavigateToPermissions: () -> Unit,
-    onNavigateToAbout: () -> Unit,
-    onBack: () -> Unit
+    onNavigateToAbout: () -> Unit
 ) {
+    val state by viewModel.state.collectAsState()
+    val colors = AppLockThemeTokens.colors
+
     Scaffold(
-        topBar = { AppLockTopBar(title = "Settings", onBackClick = onBack) }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            AppLockBrandHeader(onSettingsClick = {})
+        },
+        bottomBar = {
+            AppLockBottomNav(
+                selectedTab = BottomNavTab.SETTINGS,
+                onTabSelected = { tab ->
+                    when (tab) {
+                        BottomNavTab.HOME -> onNavigateToHome()
+                        BottomNavTab.APPLICATIONS -> onNavigateToApplications()
+                        BottomNavTab.SETTINGS -> Unit
+                    }
+                }
+            )
+        }
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                SettingsItem(
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "Settings",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = "Manage security, permissions, and preferences.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.textSecondary
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            item {
+                SettingsRowCard(
+                    title = "App Protection",
+                    subtitle = if (state.isProtectionEnabled) "Active for locked apps" else "Paused",
+                    icon = Icons.Default.Shield,
+                    onClick = { viewModel.toggleProtection(!state.isProtectionEnabled) },
+                    trailing = {
+                        Switch(
+                            checked = state.isProtectionEnabled,
+                            onCheckedChange = viewModel::toggleProtection
+                        )
+                    }
+                )
+            }
+
+            item {
+                SettingsRowCard(
                     title = "Security & PIN",
-                    subtitle = "Manage PIN and Biometrics",
+                    subtitle = "Change PIN and biometric unlock",
                     icon = Icons.Default.Lock,
-                    onClick = onNavigateToSecurity
+                    onClick = onNavigateToSecurity,
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = colors.textSecondary
+                        )
+                    }
                 )
             }
+
             item {
-                SettingsItem(
+                SettingsRowCard(
                     title = "Permissions",
-                    subtitle = "Usage Access and Accessibility",
-                    icon = Icons.Default.CheckCircle,
-                    onClick = onNavigateToPermissions
+                    subtitle = if (state.isAccessibilityGranted && state.isOverlayGranted) {
+                        "All required permissions granted"
+                    } else {
+                        "Setup required to lock apps"
+                    },
+                    icon = Icons.Default.VerifiedUser,
+                    onClick = onNavigateToPermissions,
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = colors.textSecondary
+                        )
+                    }
                 )
             }
+
             item {
-                SettingsItem(
+                SettingsRowCard(
+                    title = "Dark Theme",
+                    subtitle = if (state.isDarkThemeEnabled) "Deep forest dark mode" else "Warm white light mode",
+                    icon = Icons.Default.DarkMode,
+                    onClick = { viewModel.toggleDarkTheme(!state.isDarkThemeEnabled) },
+                    trailing = {
+                        Switch(
+                            checked = state.isDarkThemeEnabled,
+                            onCheckedChange = viewModel::toggleDarkTheme
+                        )
+                    }
+                )
+            }
+
+            item {
+                SettingsRowCard(
                     title = "About AppLock",
-                    subtitle = "Version 1.0.0 - Offline Secure",
+                    subtitle = "Version 1.0 · Offline Secure",
                     icon = Icons.Default.Info,
-                    onClick = onNavigateToAbout
+                    onClick = onNavigateToAbout,
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = colors.textSecondary
+                        )
+                    }
                 )
             }
         }
@@ -61,37 +173,64 @@ fun SettingsScreen(
 @Composable
 fun SecuritySettingsScreen(
     viewModel: SettingsViewModel,
+    onChangePinClick: () -> Unit,
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val colors = AppLockThemeTokens.colors
 
     Scaffold(
-        topBar = { AppLockTopBar(title = "Security Settings", onBackClick = onBack) }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            AppLockSubTopBar(title = "Security & PIN", onBackClick = onBack)
+        }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text(text = "Biometric Unlock", style = MaterialTheme.typography.titleMedium)
-                        Text(text = "Use fingerprint to unlock apps", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-                    }
-                    Switch(checked = state.isBiometricEnabled, onCheckedChange = viewModel::toggleBiometric)
+            SettingsRowCard(
+                title = "Change PIN Code",
+                subtitle = "Update your 4-digit security PIN",
+                icon = Icons.Default.Pin,
+                onClick = onChangePinClick,
+                trailing = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = colors.textSecondary
+                    )
                 }
-            }
+            )
+
+            SettingsRowCard(
+                title = "Biometric Unlock",
+                subtitle = "Use fingerprint to unlock protected apps",
+                icon = Icons.Default.Fingerprint,
+                onClick = { viewModel.toggleBiometric(!state.isBiometricEnabled) },
+                trailing = {
+                    Switch(
+                        checked = state.isBiometricEnabled,
+                        onCheckedChange = viewModel::toggleBiometric
+                    )
+                }
+            )
+
+            SettingsRowCard(
+                title = "Auto-Protect New Apps",
+                subtitle = "Automatically lock newly installed apps",
+                icon = Icons.Default.AddModerator,
+                onClick = { viewModel.toggleAutoProtect(!state.autoProtectNewApps) },
+                trailing = {
+                    Switch(
+                        checked = state.autoProtectNewApps,
+                        onCheckedChange = viewModel::toggleAutoProtect
+                    )
+                }
+            )
         }
     }
 }
@@ -102,9 +241,24 @@ fun PermissionManagementScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshPermissions()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Scaffold(
-        topBar = { AppLockTopBar(title = "Permissions", onBackClick = onBack) }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            AppLockSubTopBar(title = "Permissions", onBackClick = onBack)
+        }
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -114,19 +268,34 @@ fun PermissionManagementScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                PermissionStatusCard(
-                    title = "Usage Access",
-                    description = "Required to detect when protected apps are launched.",
-                    isGranted = state.isUsageStatsGranted,
-                    onRequestPermission = { viewModel.updateUsageStatsGranted(true) }
+                PermissionCard(
+                    title = "Accessibility Service",
+                    description = "Detects when a protected app opens so AppLock can show the lock screen.",
+                    isGranted = state.isAccessibilityGranted,
+                    onRequest = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                        )
+                    }
                 )
             }
             item {
-                PermissionStatusCard(
-                    title = "Accessibility Service",
-                    description = "Ensures instant app locking detection over running tasks.",
-                    isGranted = state.isAccessibilityGranted,
-                    onRequestPermission = { viewModel.updateAccessibilityGranted(true) }
+                PermissionCard(
+                    title = "Display Over Other Apps",
+                    description = "Allows AppLock to display the PIN and fingerprint screen over locked apps.",
+                    isGranted = state.isOverlayGranted,
+                    onRequest = {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:${context.packageName}")
+                            ).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                        )
+                    }
                 )
             }
         }
@@ -134,11 +303,82 @@ fun PermissionManagementScreen(
 }
 
 @Composable
-fun AboutApplicationScreen(
-    onBack: () -> Unit
+private fun PermissionCard(
+    title: String,
+    description: String,
+    isGranted: Boolean,
+    onRequest: () -> Unit
 ) {
+    val colors = AppLockThemeTokens.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(
+                            if (isGranted) colors.surfaceSelected
+                            else MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(if (isGranted) colors.success else MaterialTheme.colorScheme.error)
+                    )
+                    Text(
+                        text = if (isGranted) "Granted" else "Required",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isGranted) colors.onSurfaceSelected else MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
+            )
+
+            if (!isGranted) {
+                PrimaryActionButton(
+                    text = "Grant Permission",
+                    onClick = onRequest
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AboutScreen(onBack: () -> Unit) {
+    val colors = AppLockThemeTokens.colors
     Scaffold(
-        topBar = { AppLockTopBar(title = "About AppLock", onBackClick = onBack) }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            AppLockSubTopBar(title = "About AppLock", onBackClick = onBack)
+        }
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -146,13 +386,46 @@ fun AboutApplicationScreen(
                 .padding(paddingValues)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(text = "AppLock", style = MaterialTheme.typography.headlineLarge)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Version 1.0.0", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
             Spacer(modifier = Modifier.height(16.dp))
-            Text(text = "A complete, modern, secure, offline-first Android App Lock application.", style = MaterialTheme.typography.bodyLarge)
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_launcher_foreground_img),
+                    contentDescription = "AppLock",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(60.dp)
+                )
+            }
+            Text(
+                text = "AppLock",
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = "Version 1.0 · Offline Secure",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
+            )
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 2.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "AppLock protects your installed applications locally on your device using salted PIN hashing, Android BiometricPrompt, and local accessibility monitoring. No data leaves your device.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(20.dp)
+                )
+            }
         }
     }
 }
