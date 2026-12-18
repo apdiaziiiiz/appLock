@@ -87,6 +87,14 @@ class LockActivity : FragmentActivity() {
                                 onError = { /* Fallback to PIN */ }
                             )
                         }
+                    },
+                    onCancelClick = {
+                        val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                            addCategory(Intent.CATEGORY_HOME)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        startActivity(homeIntent)
+                        finish()
                     }
                 )
             }

@@ -135,6 +135,9 @@ class MainActivity : FragmentActivity() {
                                             onError = { /* Fallback to PIN */ }
                                         )
                                     }
+                                },
+                                onCancelClick = {
+                                    finish()
                                 }
                             )
                         }

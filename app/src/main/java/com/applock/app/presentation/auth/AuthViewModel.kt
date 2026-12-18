@@ -4,11 +4,13 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.applock.app.data.local.AppDatabase
+import com.applock.app.data.local.PreferencesManager
 import com.applock.app.data.repository.SecurityRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -27,12 +29,25 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val securityRepository = SecurityRepository(
         AppDatabase.getDatabase(application).securityDao()
     )
+    private val preferencesManager = PreferencesManager(application)
 
     val hasPinSet: Flow<Boolean> = securityRepository.securitySettings.map { it != null }
     val isBiometricEnabled: Flow<Boolean> = securityRepository.securitySettings.map { it?.isBiometricEnabled ?: false }
 
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val savedLength = preferencesManager.pinLength.first()
+            _state.update { it.copy(pinLength = savedLength) }
+        }
+    }
+
+    fun setPinLength(length: Int) {
+        if (length != 4 && length != 6) return
+        _state.update { it.copy(pinLength = length, pinInput = "", errorMessage = null) }
+    }
 
     fun appendDigit(digit: String, onSuccess: () -> Unit = {}) {
         val current = _state.value
@@ -50,6 +65,10 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         val current = _state.value
         if (current.pinInput.length >= current.pinLength) return
         _state.update { it.copy(pinInput = current.pinInput + digit, errorMessage = null) }
+    }
+
+    fun clearPinInput() {
+        _state.update { it.copy(pinInput = "", errorMessage = null) }
     }
 
     private fun verifyEnteredPin(enteredPin: String, onSuccess: () -> Unit) {
@@ -87,8 +106,9 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     fun savePin(pin: String, onSaved: () -> Unit = {}) {
         viewModelScope.launch {
             val current = securityRepository.securitySettings.firstOrNull()
+            preferencesManager.setPinLength(pin.length)
             securityRepository.savePin(pin, current?.isBiometricEnabled ?: true, current?.lockTimeout ?: 0L)
-            resetPin()
+            _state.update { AuthState(pinLength = pin.length) }
             onSaved()
         }
     }
@@ -135,6 +155,9 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun resetPin() {
-        _state.update { AuthState(pinLength = it.pinLength) }
+        viewModelScope.launch {
+            val savedLength = preferencesManager.pinLength.first()
+            _state.update { AuthState(pinLength = savedLength) }
+        }
     }
 }
