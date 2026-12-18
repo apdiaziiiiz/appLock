@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lock Screen Overlay (Deep Shield) — AppLock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#174D38',
+        'sand-beige': '#E9DFC8',
+        'electric-purple': '#9747FF',
+        'deep-green': '#102F25',
+        'light-green': '#DCE9DF',
+        'warm-white': '#F7F5EF',
+        'muted-beige': '#B9AA8F',
+        'error-red': '#B83834',
+        'success-green': '#27865B',
+        'light-primary': '#174D38',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#E9DFC8',
+        'light-on-secondary': '#202820',
+        'light-accent': '#9747FF',
+        'light-on-accent': '#FFFFFF',
+        'light-background': '#F7F5EF',
+        'light-on-background': '#202820',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#202820',
+        'light-surface-variant': '#E9DFC8',
+        'light-on-surface-variant': '#202820',
+        'light-surface-selected': '#DCE9DF',
+        'light-on-surface-selected': '#174D38',
+        'light-text-secondary': '#707068',
+        'light-outline': '#B9AA8F',
+        'dark-primary': '#9747FF',
+        'dark-on-primary': '#FFFFFF',
+        'dark-secondary': '#244F3D',
+        'dark-on-secondary': '#F7F5EF',
+        'dark-accent': '#9747FF',
+        'dark-on-accent': '#FFFFFF',
+        'dark-background': '#102F25',
+        'dark-on-background': '#F7F5EF',
+        'dark-surface': '#174D38',
+        'dark-on-surface': '#F7F5EF',
+        'dark-surface-variant': '#244F3D',
+        'dark-on-surface-variant': '#F7F5EF',
+        'dark-surface-selected': '#244F3D',
+        'dark-on-surface-selected': '#F7F5EF',
+        'dark-text-secondary': '#C5D0C6',
+        'dark-outline': '#244F3D',
+      },
+      borderRadius: {
+        'button': '14px',
+        'input': '14px',
+        'card': '20px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'tiny': '4px',
+        'small': '8px',
+        'compact': '12px',
+        'standard': '16px',
+        'section': '24px',
+        'large': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'secondary': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'screen-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'section-title': ['19px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'secondary-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-xs': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pin-dot-pop': '140ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pin-dot-pop': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pin-dot-pop': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between max-w-md mx-auto bg-dark-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Privacy Shield & Biometric Hero Zone -->
+    <header class="px-section pt-large pb-section flex flex-col items-center text-center gap-standard">
+      <!-- Locked App Pill -->
+      <div class="inline-flex items-center gap-small px-compact py-tiny rounded-full bg-dark-surface text-dark-on-surface">
+        <span class="material-symbols-outlined text-card-title text-light-green" aria-hidden="true">chat</span>
+        <span data-design-text-token="secondary-sm" class="font-secondary text-secondary-sm text-dark-on-surface">WhatsApp is locked</span>
+      </div>
+
+      <!-- Biometric-First Electric Purple Focal Trigger -->
+      <!-- COMPONENT: button-fingerprint -->
+      <div class="py-small flex flex-col items-center gap-compact">
+        <button data-component-id="button-fingerprint" data-component-type="button" data-component-variant="icon" type="button" aria-label="Unlock with fingerprint" class="w-20 h-20 rounded-full bg-electric-purple text-dark-on-accent flex items-center justify-center shadow-lg ring-4 ring-dark-secondary transition-transform duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-white">
+          <span class="material-symbols-outlined text-screen-title" aria-hidden="true">fingerprint</span>
+        </button>
+        <div class="flex flex-col gap-tiny">
+          <h1 data-design-text-token="section-title" class="font-title text-section-title text-dark-on-background">
+            App locked
+          </h1>
+          <p data-design-text-token="secondary-sm" class="font-secondary text-secondary-sm text-dark-text-secondary">
+            Touch fingerprint sensor or enter PIN
+          </p>
+        </div>
+      </div>
+
+      <!-- Segmented PIN Pill Indicators -->
+      <div class="flex items-center justify-center gap-compact pt-tiny" role="status" aria-label="1 of 4 digits entered">
+        <span class="w-8 h-2 rounded-full bg-electric-purple"></span>
+        <span class="w-8 h-2 rounded-full bg-dark-secondary"></span>
+        <span class="w-8 h-2 rounded-full bg-dark-secondary"></span>
+        <span class="w-8 h-2 rounded-full bg-dark-secondary"></span>
+      </div>
+    </header>
+
+    <!-- Bottom Sleek PIN Entry Sheet -->
+    <main class="flex-1 bg-light-background text-light-on-background rounded-t-sheet px-section pt-section pb-large flex flex-col justify-between gap-standard">
+      <!-- Subtle Error / Status Pill -->
+      <div class="flex justify-center">
+        <p data-design-text-token="secondary-sm" class="font-secondary text-secondary-sm text-error-red">
+          Incorrect PIN. 4 attempts remaining.
+        </p>
+      </div>
+
+      <!-- Clean Typographic 3x4 Keypad (Fast, Low-Chrome) -->
+      <div class="grid grid-cols-3 gap-small max-w-xs mx-auto w-full">
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">1</button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">2</button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">3</button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">4</button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">5</button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">6</button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">7</button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">8</button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">9</button>
+
+        <button type="button" class="h-14 rounded-button text-light-text-secondary font-secondary text-secondary-sm flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface">
+          <span data-design-text-token="secondary-sm">Cancel</span>
+        </button>
+        <button type="button" class="h-14 rounded-button text-light-on-background font-title text-screen-title flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">0</button>
+        <button type="button" aria-label="Delete digit" class="h-14 rounded-button text-light-on-background flex items-center justify-center transition-colors duration-state-change hover:bg-light-surface active:bg-light-surface-selected">
+          <span class="material-symbols-outlined text-section-title" aria-hidden="true">backspace</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

@@ -156,7 +156,7 @@ fun SettingsScreen(
             item {
                 SettingsRowCard(
                     title = "About AppLock",
-                    subtitle = "Version 1.0 · Offline Secure",
+                    subtitle = "Version 1.1.0 · Offline Secure",
                     icon = Icons.Default.Info,
                     onClick = onNavigateToAbout,
                     trailing = {
@@ -529,7 +529,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "Version 1.0 · Offline Secure",
+                text = "Version 1.1.0 · Offline Secure",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
