@@ -95,7 +95,7 @@ class LockActivity : FragmentActivity() {
 
     private fun unlockAndFinish(targetPackage: String?) {
         if (targetPackage != null) {
-            AppLockAccessibilityService.currentUnlockedPackage = targetPackage
+            AppLockAccessibilityService.markPackageUnlocked(targetPackage)
         }
         finish()
     }

@@ -7,6 +7,7 @@ import com.applock.app.data.local.AppDatabase
 import com.applock.app.data.local.PreferencesManager
 import com.applock.app.data.repository.PreferencesRepository
 import com.applock.app.data.repository.SecurityRepository
+import com.applock.app.platform.AppLockAccessibilityService
 import com.applock.app.platform.PackageManagerHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,7 @@ data class SettingsState(
     val isOverlayGranted: Boolean = false,
     val isProtectionEnabled: Boolean = true,
     val autoProtectNewApps: Boolean = false,
+    val lockBehavior: String = "immediate",
     val hasPin: Boolean = false
 )
 
@@ -39,8 +41,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 preferencesRepository.autoProtectNewApps,
                 preferencesRepository.themeMode,
                 preferencesRepository.protectionEnabled,
+                preferencesRepository.lockBehavior,
                 securityRepository.securitySettings
-            ) { autoProtect, themeMode, protectionEnabled, security ->
+            ) { autoProtect, themeMode, protectionEnabled, lockBehavior, security ->
                 SettingsState(
                     isBiometricEnabled = security?.isBiometricEnabled ?: true,
                     isDarkThemeEnabled = themeMode == "dark",
@@ -48,6 +51,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     isOverlayGranted = _state.value.isOverlayGranted,
                     isProtectionEnabled = protectionEnabled,
                     autoProtectNewApps = autoProtect,
+                    lockBehavior = lockBehavior,
                     hasPin = security != null
                 )
             }.collect { updated ->
@@ -82,6 +86,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun toggleProtection(enabled: Boolean) {
         _state.update { it.copy(isProtectionEnabled = enabled) }
+        if (!enabled) {
+            AppLockAccessibilityService.clearUnlockedSession()
+        }
         viewModelScope.launch {
             preferencesRepository.setProtectionEnabled(enabled)
         }
@@ -90,6 +97,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun toggleAutoProtect(autoProtect: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setAutoProtectNewApps(autoProtect)
+        }
+    }
+
+    fun setLockBehavior(behavior: String) {
+        _state.update { it.copy(lockBehavior = behavior) }
+        AppLockAccessibilityService.clearUnlockedSession()
+        viewModelScope.launch {
+            preferencesRepository.setLockBehavior(behavior)
         }
     }
 }

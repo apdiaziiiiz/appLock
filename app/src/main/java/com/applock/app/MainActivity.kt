@@ -11,7 +11,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.applock.app.platform.BiometricHelper
 import com.applock.app.presentation.apps.ApplicationsScreen
 import com.applock.app.presentation.apps.AppsViewModel
@@ -61,6 +64,26 @@ class MainActivity : FragmentActivity() {
                     LaunchedEffect(Unit) {
                         val hasPin = authViewModel.hasPinSet.first()
                         currentScreen = if (hasPin) Screen.Authentication else Screen.PinSetup
+                    }
+
+                    val lifecycleOwner = LocalLifecycleOwner.current
+                    val lockBehavior = settingsState.lockBehavior
+                    DisposableEffect(lifecycleOwner, lockBehavior) {
+                        val observer = LifecycleEventObserver { _, event ->
+                            if (event == Lifecycle.Event.ON_STOP && lockBehavior == "immediate") {
+                                val shouldRelock = currentScreen !is Screen.Loading &&
+                                    currentScreen !is Screen.Authentication &&
+                                    currentScreen !is Screen.PinSetup &&
+                                    currentScreen !is Screen.PinConfirmation &&
+                                    currentScreen !is Screen.Permissions
+                                if (shouldRelock) {
+                                    authViewModel.resetPin()
+                                    currentScreen = Screen.Authentication
+                                }
+                            }
+                        }
+                        lifecycleOwner.lifecycle.addObserver(observer)
+                        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                     }
 
                     val isBiometricEnabled by authViewModel.isBiometricEnabled.collectAsState(initial = true)

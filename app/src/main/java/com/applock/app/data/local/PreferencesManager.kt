@@ -3,6 +3,7 @@ package com.applock.app.data.local
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,8 @@ class PreferencesManager(private val context: Context) {
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val AUTO_PROTECT_NEW_APPS = booleanPreferencesKey("auto_protect_new_apps")
         val PROTECTION_ENABLED = booleanPreferencesKey("protection_enabled")
+        val LOCK_BEHAVIOR = stringPreferencesKey("lock_behavior")
+        val PIN_LENGTH = intPreferencesKey("pin_length")
     }
 
     val themeMode: Flow<String> = context.dataStore.data
@@ -30,6 +33,12 @@ class PreferencesManager(private val context: Context) {
 
     val protectionEnabled: Flow<Boolean> = context.dataStore.data
         .map { preferences -> preferences[PreferencesKeys.PROTECTION_ENABLED] ?: true }
+
+    val lockBehavior: Flow<String> = context.dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.LOCK_BEHAVIOR] ?: "immediate" }
+
+    val pinLength: Flow<Int> = context.dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.PIN_LENGTH] ?: 4 }
 
     suspend fun setThemeMode(mode: String) {
         context.dataStore.edit { preferences ->
@@ -52,6 +61,18 @@ class PreferencesManager(private val context: Context) {
     suspend fun setProtectionEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PROTECTION_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setLockBehavior(behavior: String) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LOCK_BEHAVIOR] = behavior
+        }
+    }
+
+    suspend fun setPinLength(length: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PIN_LENGTH] = length
         }
     }
 }

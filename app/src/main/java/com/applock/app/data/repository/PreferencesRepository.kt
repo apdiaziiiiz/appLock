@@ -9,6 +9,8 @@ class PreferencesRepository(private val preferencesManager: PreferencesManager) 
     val onboardingCompleted: Flow<Boolean> = preferencesManager.onboardingCompleted
     val autoProtectNewApps: Flow<Boolean> = preferencesManager.autoProtectNewApps
     val protectionEnabled: Flow<Boolean> = preferencesManager.protectionEnabled
+    val lockBehavior: Flow<String> = preferencesManager.lockBehavior
+    val pinLength: Flow<Int> = preferencesManager.pinLength
 
     suspend fun setThemeMode(mode: String) {
         preferencesManager.setThemeMode(mode)
@@ -24,5 +26,13 @@ class PreferencesRepository(private val preferencesManager: PreferencesManager) 
 
     suspend fun setProtectionEnabled(enabled: Boolean) {
         preferencesManager.setProtectionEnabled(enabled)
+    }
+
+    suspend fun setLockBehavior(behavior: String) {
+        preferencesManager.setLockBehavior(behavior)
+    }
+
+    suspend fun setPinLength(length: Int) {
+        preferencesManager.setPinLength(length)
     }
 }

@@ -21,6 +21,18 @@ class AppLockAccessibilityService : AccessibilityService() {
     companion object {
         @Volatile
         var currentUnlockedPackage: String? = null
+
+        private val sessionUnlockedPackages = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+        fun markPackageUnlocked(packageName: String) {
+            currentUnlockedPackage = packageName
+            sessionUnlockedPackages.add(packageName)
+        }
+
+        fun clearUnlockedSession() {
+            currentUnlockedPackage = null
+            sessionUnlockedPackages.clear()
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -39,6 +51,7 @@ class AppLockAccessibilityService : AccessibilityService() {
             val protectionEnabled = prefs.protectionEnabled.first()
             if (!protectionEnabled) return@launch
 
+            val lockBehavior = prefs.lockBehavior.first()
             val db = AppDatabase.getDatabase(applicationContext)
             val hasPin = db.securityDao().getSecuritySettings().firstOrNull() != null
             if (!hasPin) return@launch
@@ -47,8 +60,13 @@ class AppLockAccessibilityService : AccessibilityService() {
             val isProtected = lockedApps.any { it.packageName == packageName }
 
             if (!isProtected) {
-                // User switched to an unlocked app or launcher; require lock next time
-                currentUnlockedPackage = null
+                if (lockBehavior == "immediate") {
+                    currentUnlockedPackage = null
+                }
+                return@launch
+            }
+
+            if (lockBehavior == "session" && sessionUnlockedPackages.contains(packageName)) {
                 return@launch
             }
 
@@ -70,6 +88,7 @@ class AppLockAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        clearUnlockedSession()
         serviceJob.cancel()
     }
 }
