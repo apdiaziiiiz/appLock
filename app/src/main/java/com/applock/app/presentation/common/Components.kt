@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -33,6 +34,37 @@ import androidx.compose.ui.unit.dp
 import com.applock.app.R
 import com.applock.app.platform.PackageManagerHelper
 import com.applock.app.ui.theme.AppLockThemeTokens
+import com.applock.app.ui.theme.DarkTextSecondary
+import com.applock.app.ui.theme.DeepGreen
+import com.applock.app.ui.theme.ElectricPurple
+import com.applock.app.ui.theme.ForestGreen
+import com.applock.app.ui.theme.LightGreen
+import com.applock.app.ui.theme.MutedBeige
+import com.applock.app.ui.theme.White
+
+@Composable
+fun appLockSwitchColors(): SwitchColors {
+    val isDark = AppLockThemeTokens.colors.textSecondary == DarkTextSecondary
+    return if (isDark) {
+        SwitchDefaults.colors(
+            checkedThumbColor = White,
+            checkedTrackColor = ElectricPurple,
+            checkedBorderColor = ElectricPurple,
+            uncheckedThumbColor = LightGreen,
+            uncheckedTrackColor = DeepGreen,
+            uncheckedBorderColor = Color(0xFF7B998B)
+        )
+    } else {
+        SwitchDefaults.colors(
+            checkedThumbColor = White,
+            checkedTrackColor = ForestGreen,
+            checkedBorderColor = ForestGreen,
+            uncheckedThumbColor = White,
+            uncheckedTrackColor = MutedBeige,
+            uncheckedBorderColor = MutedBeige
+        )
+    }
+}
 
 enum class BottomNavTab {
     HOME, APPLICATIONS, SETTINGS

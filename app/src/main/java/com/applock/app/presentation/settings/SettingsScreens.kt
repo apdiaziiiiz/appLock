@@ -94,7 +94,8 @@ fun SettingsScreen(
                     trailing = {
                         Switch(
                             checked = state.isProtectionEnabled,
-                            onCheckedChange = viewModel::toggleProtection
+                            onCheckedChange = viewModel::toggleProtection,
+                            colors = appLockSwitchColors()
                         )
                     }
                 )
@@ -145,7 +146,8 @@ fun SettingsScreen(
                     trailing = {
                         Switch(
                             checked = state.isDarkThemeEnabled,
-                            onCheckedChange = viewModel::toggleDarkTheme
+                            onCheckedChange = viewModel::toggleDarkTheme,
+                            colors = appLockSwitchColors()
                         )
                     }
                 )
@@ -214,7 +216,8 @@ fun SecuritySettingsScreen(
                 trailing = {
                     Switch(
                         checked = state.isBiometricEnabled,
-                        onCheckedChange = viewModel::toggleBiometric
+                        onCheckedChange = viewModel::toggleBiometric,
+                        colors = appLockSwitchColors()
                     )
                 }
             )
@@ -227,7 +230,8 @@ fun SecuritySettingsScreen(
                 trailing = {
                     Switch(
                         checked = state.autoProtectNewApps,
-                        onCheckedChange = viewModel::toggleAutoProtect
+                        onCheckedChange = viewModel::toggleAutoProtect,
+                        colors = appLockSwitchColors()
                     )
                 }
             )

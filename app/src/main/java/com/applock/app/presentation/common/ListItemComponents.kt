@@ -76,12 +76,7 @@ fun ProtectedAppItem(
             Switch(
                 checked = isLocked,
                 onCheckedChange = onToggleLock,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                    uncheckedThumbColor = MaterialTheme.colorScheme.surface,
-                    uncheckedTrackColor = colors.outline
-                )
+                colors = appLockSwitchColors()
             )
         }
     }
