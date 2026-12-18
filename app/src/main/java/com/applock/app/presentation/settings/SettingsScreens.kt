@@ -94,7 +94,8 @@ fun SettingsScreen(
                     trailing = {
                         Switch(
                             checked = state.isProtectionEnabled,
-                            onCheckedChange = viewModel::toggleProtection
+                            onCheckedChange = viewModel::toggleProtection,
+                            colors = appLockSwitchColors()
                         )
                     }
                 )
@@ -145,7 +146,8 @@ fun SettingsScreen(
                     trailing = {
                         Switch(
                             checked = state.isDarkThemeEnabled,
-                            onCheckedChange = viewModel::toggleDarkTheme
+                            onCheckedChange = viewModel::toggleDarkTheme,
+                            colors = appLockSwitchColors()
                         )
                     }
                 )
@@ -154,7 +156,7 @@ fun SettingsScreen(
             item {
                 SettingsRowCard(
                     title = "About AppLock",
-                    subtitle = "Version 1.0 · Offline Secure",
+                    subtitle = "Version 1.1.0 · Offline Secure",
                     icon = Icons.Default.Info,
                     onClick = onNavigateToAbout,
                     trailing = {
@@ -214,7 +216,8 @@ fun SecuritySettingsScreen(
                 trailing = {
                     Switch(
                         checked = state.isBiometricEnabled,
-                        onCheckedChange = viewModel::toggleBiometric
+                        onCheckedChange = viewModel::toggleBiometric,
+                        colors = appLockSwitchColors()
                     )
                 }
             )
@@ -227,9 +230,126 @@ fun SecuritySettingsScreen(
                 trailing = {
                     Switch(
                         checked = state.autoProtectNewApps,
-                        onCheckedChange = viewModel::toggleAutoProtect
+                        onCheckedChange = viewModel::toggleAutoProtect,
+                        colors = appLockSwitchColors()
                     )
                 }
+            )
+
+            LockBehaviorSelectorCard(
+                selectedBehavior = state.lockBehavior,
+                onSelect = viewModel::setLockBehavior
+            )
+        }
+    }
+}
+
+@Composable
+private fun LockBehaviorSelectorCard(
+    selectedBehavior: String,
+    onSelect: (String) -> Unit
+) {
+    val colors = AppLockThemeTokens.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(colors.surfaceSelected),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Timer,
+                        contentDescription = null,
+                        tint = colors.onSurfaceSelected,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Column {
+                    Text(
+                        text = "Lock Session",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Choose when AppLock asks for your PIN again",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary
+                    )
+                }
+            }
+
+            LockBehaviorOption(
+                title = "Immediate",
+                description = "Always ask for PIN when returning to AppLock or a locked app.",
+                selected = selectedBehavior == "immediate",
+                onClick = { onSelect("immediate") }
+            )
+
+            LockBehaviorOption(
+                title = "This Session",
+                description = "Ask once per session (no PIN on second visit).",
+                selected = selectedBehavior == "session",
+                onClick = { onSelect("session") }
+            )
+        }
+    }
+}
+
+@Composable
+private fun LockBehaviorOption(
+    title: String,
+    description: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = AppLockThemeTokens.colors
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) colors.surfaceSelected else MaterialTheme.colorScheme.background,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (selected) colors.onSurfaceSelected else MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            RadioButton(
+                selected = selected,
+                onClick = onClick,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = MaterialTheme.colorScheme.primary,
+                    unselectedColor = colors.outline
+                )
             )
         }
     }
@@ -409,7 +529,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "Version 1.0 · Offline Secure",
+                text = "Version 1.1.0 · Offline Secure",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )

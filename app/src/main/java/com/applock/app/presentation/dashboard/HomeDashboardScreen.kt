@@ -84,19 +84,11 @@ fun HomeDashboardScreen(
             contentPadding = PaddingValues(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Security Status Hero Card
+            // Security Status Hero Card (display-only; enable/disable is in Settings)
             item {
                 SecurityHeroCard(
                     isActive = state.isActive,
-                    isServiceReady = state.isServiceReady,
-                    isProtectionEnabled = state.isProtectionEnabled,
-                    onClick = {
-                        if (!state.isServiceReady) {
-                            onNavigateToPermissions()
-                        } else {
-                            viewModel.toggleProtection(!state.isProtectionEnabled)
-                        }
-                    }
+                    isServiceReady = state.isServiceReady
                 )
             }
 
@@ -277,9 +269,7 @@ fun HomeDashboardScreen(
 @Composable
 private fun SecurityHeroCard(
     isActive: Boolean,
-    isServiceReady: Boolean,
-    isProtectionEnabled: Boolean,
-    onClick: () -> Unit
+    isServiceReady: Boolean
 ) {
     val colors = AppLockThemeTokens.colors
     val statusLabel = when {
@@ -294,13 +284,13 @@ private fun SecurityHeroCard(
     }
     val headline = when {
         isActive -> "Your privacy is protected"
-        !isServiceReady -> "Complete setup to lock apps"
+        !isServiceReady -> "Setup required to protect"
         else -> "App protection is paused"
     }
     val subtitle = when {
         isActive -> "Your selected apps are secured."
-        !isServiceReady -> "Tap here to enable Accessibility & Overlay permissions."
-        else -> "Tap here to resume app protection."
+        !isServiceReady -> "Grant Accessibility & Overlay permissions in Settings."
+        else -> "Enable app protection in Settings."
     }
 
     Box(
@@ -308,7 +298,6 @@ private fun SecurityHeroCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(colors.heroCard)
-            .clickable(onClick = onClick)
     ) {
         // Subtle abstract shield geometry on bottom-right
         Canvas(
