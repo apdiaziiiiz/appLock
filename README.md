@@ -8,11 +8,11 @@ A privacy-focused, offline-first Android app that puts a lock screen in front of
 
 [![Platform](https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/about/versions/oreo)
 [![Language](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Version](https://img.shields.io/badge/version-1.0-174D38)](https://github.com/apdiaziiiiz/appLock/releases)
-[![Status](https://img.shields.io/badge/status-testing%20v1.0-orange)](https://github.com/apdiaziiiiz/appLock)
+[![Version](https://img.shields.io/badge/version-1.1.0-174D38)](https://github.com/apdiaziiiiz/appLock/releases)
+[![Status](https://img.shields.io/badge/status-testing%20v1.1.0-orange)](https://github.com/apdiaziiiiz/appLock)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey)](#license)
 
-> **Status: Testing (v1.0)** — Core features are implemented and a testable APK is available in [`release/appLock-v1.0.apk`](release/appLock-v1.0.apk). Behavior and polish may continue to evolve based on device testing.
+> **Status: Testing (v1.1.0)** — Core features are implemented and a testable APK is available in [`release/v1.1.0/appLock-v1.1.0.apk`](release/v1.1.0/appLock-v1.1.0.apk). Behavior and polish may continue to evolve based on device testing.
 
 ## Table of Contents
 
@@ -33,11 +33,11 @@ A privacy-focused, offline-first Android app that puts a lock screen in front of
 
 ## About
 
-**AppLock** adds an extra layer of privacy to your phone. You pick the apps you want to protect (messaging, gallery, banking, and so on), and AppLock asks for your 4-digit PIN or fingerprint before they can be opened.
+**AppLock** adds an extra layer of privacy to your phone. You pick the apps you want to protect (messaging, gallery, banking, and so on), and AppLock asks for your PIN or fingerprint before they can be opened.
 
 It is built natively with Kotlin and Jetpack Compose, with a focus on three things:
 
-- **Simplicity:** Choose apps, set a 4-digit PIN, done.
+- **Simplicity:** Choose apps, set a PIN, done.
 - **Reliability:** Detects foreground app switches through Android Accessibility.
 - **Privacy:** Completely offline — your PIN hash, salt, and protected app list never leave your device.
 
@@ -50,8 +50,12 @@ It is built natively with Kotlin and Jetpack Compose, with a focus on three thin
 | Select apps to protect (search, filter & real icons) | ✅ Done |
 | Foreground app detection & lock screen (`LockActivity`) | ✅ Done |
 | Biometric authentication (`BiometricPrompt` fingerprint) | ✅ Done |
-| Salted SHA-256 4-digit PIN & 5-attempt lockout | ✅ Done |
+| 4-digit and 6-digit PIN support | ✅ Done |
+| Salted SHA-256 PIN storage & 5-attempt lockout | ✅ Done |
+| Lock Session settings (Immediate / This Session) | ✅ Done |
+| Improved Dark Mode switch contrast | ✅ Done |
 | Material 3 interface (Light & Deep Forest Dark theme) | ✅ Done |
+| Redesigned PIN creation and authentication screens | ✅ Done |
 | Local storage of settings and locked-app list (Room + DataStore) | ✅ Done |
 
 ---
@@ -138,11 +142,11 @@ Do not disable Play Protect permanently just to install AppLock.
 
 ### Install the APK
 
-1. Download [`appLock-v1.0.apk`](release/appLock-v1.0.apk) or visit the [GitHub Releases](https://github.com/apdiaziiiiz/appLock/releases) page.
+1. Download [`appLock-v1.1.0.apk`](release/v1.1.0/appLock-v1.1.0.apk) or visit the [GitHub Releases](https://github.com/apdiaziiiiz/appLock/releases) page.
 2. Open the downloaded APK on your Android device.
 3. Follow the installation instructions.
 4. Open **AppLock**.
-5. Create your 4-digit PIN.
+5. Create your 4-digit or 6-digit PIN.
 6. Enable the required permissions described above.
 7. Select the applications you want to protect.
 
@@ -180,8 +184,8 @@ Design files are available in the [`UI/`](UI/) folder:
 
 - [`UI/home_dashboard.html`](UI/home_dashboard.html) — Home dashboard, security hero card, stats, and quick actions.
 - [`UI/application_selection.html`](UI/application_selection.html) — Installed apps selector and search.
-- [`UI/pin_setup.html`](UI/pin_setup.html) — 4-digit PIN creation and confirmation.
-- [`UI/lock_screen_overlay.html`](UI/lock_screen_overlay.html) — App lock screen with PIN keypad and fingerprint trigger.
+- [`UI/pin_setup_sheet_redesign.html`](UI/pin_setup_sheet_redesign.html) — Redesigned PIN creation and confirmation screens.
+- [`UI/lock_screen_overlay_deep_shield.html`](UI/lock_screen_overlay_deep_shield.html) — Redesigned lock screen with PIN keypad and fingerprint trigger.
 - [`UI/applock_application_icon.jpeg`](UI/applock_application_icon.jpeg) — AppLock launcher icon.
 
 ---
@@ -193,7 +197,7 @@ Design files are available in the [`UI/`](UI/) folder:
 | **Kotlin** (`2.0.0`) | Main programming language |
 | **Jetpack Compose & Material 3** | Declarative UI and theming |
 | **Room** (`2.6.1`) | Local database (protected apps & salted PIN hash) |
-| **DataStore Preferences** (`1.1.1`) | User preferences (theme, protection toggle) |
+| **DataStore Preferences** (`1.1.1`) | User preferences (theme, protection toggle, lock behavior) |
 | **AndroidX Biometric** (`1.1.0`) | Fingerprint authentication (`BiometricPrompt`) |
 | **Gradle** (`8.13`, Kotlin DSL) | Build system (AGP `8.13.2`) |
 
@@ -217,7 +221,11 @@ appLock/
 │   │   └── AndroidManifest.xml
 │   └── build.gradle.kts
 ├── UI/                        # Design mockups (HTML) and app icon
-├── release/                   # Built test APK (appLock-v1.0.apk)
+├── release/
+│   ├── v1.0/
+│   │   └── appLock-v1.0.apk
+│   └── v1.1.0/
+│       └── appLock-v1.1.0.apk
 ├── docs/                      # Project documentation
 ├── gradle/                    # Version catalog & Gradle wrapper
 ├── build.gradle.kts
